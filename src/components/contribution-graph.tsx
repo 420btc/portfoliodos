@@ -4,8 +4,7 @@ import { ContributionDay } from "@/lib/github";
 const MONTH_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
 const getLevelColor = (level: number): string => {
-  // Tailwind classes para diferentes niveles de contribución
-  // Ajustado para coincidir con el tema del sitio
+  // Escala verde tipo GitHub para que los niveles altos se distingan bien
   switch (level) {
     case 0:
       return "bg-gray-100 dark:bg-gray-800"; // Sin contribuciones
@@ -20,6 +19,37 @@ const getLevelColor = (level: number): string => {
     default:
       return "bg-gray-100 dark:bg-gray-800";
   }
+};
+
+interface ChartPoint {
+  x: number;
+  y: number;
+  value: number;
+}
+
+// Genera una curva suave (Catmull-Rom convertida a bézier) para el estilo de gráfica financiera
+const buildSmoothPath = (points: ChartPoint[], chartHeight: number, tension = 0.22): string => {
+  if (points.length === 0) return "";
+  if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+
+  const clampY = (value: number) => Math.min(chartHeight - 2, Math.max(2, value));
+  let path = `M ${points[0].x} ${points[0].y}`;
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] ?? points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] ?? p2;
+
+    const cp1x = p1.x + (p2.x - p0.x) * tension;
+    const cp1y = clampY(p1.y + (p2.y - p0.y) * tension);
+    const cp2x = p2.x - (p3.x - p1.x) * tension;
+    const cp2y = clampY(p2.y - (p3.y - p1.y) * tension);
+
+    path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+  }
+
+  return path;
 };
 
 interface ContributionGraphProps {
@@ -60,53 +90,84 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
     fetchContributions();
   }, [selectedYear]);
 
-  // Calcular posiciones de los meses
-  const getMonthLabels = () => {
-    if (!data || data.length === 0) return [];
-
-    const months = [];
-    let currentMonth = -1;
-    let weekIndex = 0;
-
-    // Agrupar por semanas (7 días)
-    for (let i = 0; i < data.length; i += 7) {
-      const month = Number(data[i].date.slice(5, 7)) - 1;
-
-      if (month !== currentMonth) {
-        months.push({
-          name: MONTH_NAMES[month],
-          position: weekIndex
-        });
-        currentMonth = month;
-      }
-      weekIndex++;
-    }
-
-    return months;
-  };
-
-  const monthLabels = getMonthLabels();
   const weekCount = Math.max(1, Math.ceil(data.length / 7));
   const gridColumns = `repeat(${weekCount}, minmax(0, 1fr))`;
   const gridRows = "repeat(7, minmax(0, 1fr))";
 
-  // Agrupar las contribuciones por mes para la gráfica de líneas
-  const monthlyTotals = Array.from({ length: 12 }, () => 0);
-  data.forEach(({ date, count }) => {
-    const monthIndex = Number(date.slice(5, 7)) - 1;
-    if (monthIndex >= 0 && monthIndex < 12) {
-      monthlyTotals[monthIndex] += count;
-    }
-  });
+  // Etiquetas de meses del mapa de calor, colocadas en su semana correspondiente
+  const heatmapMonthLabels: { name: string; position: number }[] = [];
+  let lastHeatmapMonth = -1;
 
+  for (let i = 0; i < data.length; i += 7) {
+    const firstDayOfYear = data
+      .slice(i, i + 7)
+      .find((day) => Number(day.date.slice(0, 4)) === selectedYear);
+
+    if (!firstDayOfYear) continue;
+
+    const month = Number(firstDayOfYear.date.slice(5, 7)) - 1;
+    if (month !== lastHeatmapMonth) {
+      heatmapMonthLabels.push({ name: MONTH_NAMES[month], position: i / 7 });
+      lastHeatmapMonth = month;
+    }
+  }
+
+  // Gráfica de actividad: detalle semanal a lo largo de los 12 meses
   const chartWidth = 1200;
   const chartHeight = 220;
-  const chartPadding = 18;
-  const maxMonthly = Math.max(...monthlyTotals, 1);
-  const chartPoints = monthlyTotals.map((value, index) => ({
-    x: ((index + 0.5) / 12) * chartWidth,
-    y: chartPadding + (1 - value / maxMonthly) * (chartHeight - chartPadding * 2),
+  const chartPaddingY = 24;
+  const chartPaddingX = 12;
+
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const isCurrentYear = selectedYear === now.getFullYear();
+  const yearStart = Date.UTC(selectedYear, 0, 1);
+  const yearEnd = Date.UTC(selectedYear + 1, 0, 1);
+  const yearLength = yearEnd - yearStart;
+
+  const dateFraction = (dateStr: string) => {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    const time = Date.UTC(year, month - 1, day);
+    return Math.min(1, Math.max(0, (time - yearStart) / yearLength));
+  };
+
+  const weeklyValues: number[] = [];
+  const weeklyX: number[] = [];
+  const weeklyStartDates: string[] = [];
+
+  for (let i = 0; i < data.length; i += 7) {
+    const chunk = data
+      .slice(i, i + 7)
+      .filter((day) => Number(day.date.slice(0, 4)) === selectedYear);
+
+    if (chunk.length === 0) continue;
+
+    const startDate = chunk[0].date;
+    if (isCurrentYear && startDate > todayStr) continue;
+
+    weeklyValues.push(chunk.reduce((sum, day) => sum + day.count, 0));
+    weeklyX.push(chartPaddingX + dateFraction(startDate) * (chartWidth - chartPaddingX * 2));
+    weeklyStartDates.push(startDate);
+  }
+
+  const maxWeekly = Math.max(...weeklyValues, 1);
+  const chartPoints: ChartPoint[] = weeklyValues.map((value, index) => ({
+    x: weeklyX[index],
+    y: chartPaddingY + (1 - value / maxWeekly) * (chartHeight - chartPaddingY * 2),
     value,
+  }));
+
+  const linePath = buildSmoothPath(chartPoints, chartHeight);
+  const areaPath = chartPoints.length
+    ? `${linePath} L ${chartPoints[chartPoints.length - 1].x} ${chartHeight} L ${chartPoints[0].x} ${chartHeight} Z`
+    : "";
+  const periodTotal = weeklyValues.reduce((sum, value) => sum + value, 0);
+
+  // Marcadores de los 12 meses posicionados por fecha real
+  const monthMarkers = MONTH_NAMES.map((name, index) => ({
+    name,
+    left: ((Date.UTC(selectedYear, index, 1) - yearStart) / yearLength) * 100,
+    isFuture: isCurrentYear && index > now.getMonth(),
   }));
 
   if (isLoading) {
@@ -180,8 +241,8 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
 
       <div className="relative overflow-hidden">
         {/* Etiquetas de meses */}
-        <div className="grid gap-[1px] sm:gap-1 mb-1" style={{ gridTemplateColumns: gridColumns }}>
-          {monthLabels.map((month, index) => (
+        <div className="grid gap-[1px] sm:gap-1 mb-1 px-2 sm:px-4" style={{ gridTemplateColumns: gridColumns }}>
+          {heatmapMonthLabels.map((month, index) => (
             <div
               key={`${month.name}-${index}`}
               className="text-[9px] sm:text-[10px] leading-none text-gray-500 dark:text-gray-400 text-left whitespace-nowrap"
@@ -221,90 +282,89 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
         <span>More</span>
       </div>
 
-      {/* Actividad mensual: línea verde cuando sube y roja cuando baja */}
-      <div className="mt-6 pt-5 border-t border-gray-200 dark:border-gray-700">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      {/* Actividad semanal estilo financiero */}
+      <div className="mt-6 pt-5 border-t border-gray-200/70 dark:border-gray-700/60">
+        <div className="mb-3">
           <h4 className="text-sm font-semibold text-foreground dark:text-white">
-            Actividad mensual {selectedYear}
+            Actividad semanal
           </h4>
-          <div className="flex items-center gap-3 text-[10px] sm:text-xs text-gray-500 dark:text-gray-400">
-            <span className="flex items-center gap-1">
-              <span className="h-0.5 w-4 rounded bg-green-500" />
-              Sube
-            </span>
-            <span className="flex items-center gap-1">
-              <span className="h-0.5 w-4 rounded bg-red-500" />
-              Baja
-            </span>
-          </div>
+          <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+            {selectedYear} · {periodTotal.toLocaleString()} contribuciones
+          </p>
         </div>
 
-        <div className="h-28 sm:h-36 w-full">
-          <svg
-            viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-            preserveAspectRatio="none"
-            className="w-full h-full"
-            role="img"
-            aria-label={`Actividad mensual de ${selectedYear}`}
-          >
-            {[0.25, 0.5, 0.75, 1].map((ratio) => {
-              const y = chartPadding + ratio * (chartHeight - chartPadding * 2);
-              return (
-                <line
-                  key={ratio}
-                  x1={0}
-                  x2={chartWidth}
-                  y1={y}
-                  y2={y}
-                  className="stroke-gray-200 dark:stroke-gray-700"
-                  strokeWidth={1}
-                  vectorEffect="non-scaling-stroke"
-                />
-              );
-            })}
+        <div className="relative overflow-hidden rounded-2xl border border-[#006FEE]/15 bg-gradient-to-b from-[#006FEE]/[0.07] via-transparent to-transparent p-3 sm:p-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgba(0,111,238,0.18),transparent_70%)]" />
 
-            {chartPoints.slice(1).map((point, index) => {
-              const previous = chartPoints[index];
-              const isUp = point.value >= previous.value;
-              return (
-                <line
-                  key={`segment-${index}`}
-                  x1={previous.x}
-                  y1={previous.y}
-                  x2={point.x}
-                  y2={point.y}
-                  stroke={isUp ? "#22c55e" : "#ef4444"}
-                  strokeWidth={2.5}
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              );
-            })}
-
-            {chartPoints.map((point, index) => (
-              <rect
-                key={`hit-${index}`}
-                x={(index / 12) * chartWidth}
-                y={0}
-                width={chartWidth / 12}
-                height={chartHeight}
-                fill="transparent"
-              >
-                <title>{`${MONTH_NAMES[index]}: ${point.value} contribuciones`}</title>
-              </rect>
-            ))}
-          </svg>
-        </div>
-
-        <div className="grid grid-cols-12 mt-1">
-          {MONTH_NAMES.map((month) => (
-            <span
-              key={month}
-              className="text-center text-[9px] sm:text-[11px] text-gray-500 dark:text-gray-400"
+          <div className="relative h-28 sm:h-36 w-full">
+            <svg
+              viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full overflow-visible"
+              role="img"
+              aria-label={`Actividad semanal de ${selectedYear}`}
             >
-              {month}
-            </span>
-          ))}
+              <defs>
+                <linearGradient id="monthlyAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#006FEE" stopOpacity="0.45" />
+                  <stop offset="60%" stopColor="#006FEE" stopOpacity="0.12" />
+                  <stop offset="100%" stopColor="#006FEE" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="monthlyLineGradient" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#006FEE" />
+                  <stop offset="100%" stopColor="#38BDF8" />
+                </linearGradient>
+              </defs>
+
+              <path d={areaPath} fill="url(#monthlyAreaGradient)" />
+              <path
+                d={linePath}
+                fill="none"
+                stroke="url(#monthlyLineGradient)"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+                style={{ filter: "drop-shadow(0 0 6px rgba(0, 111, 238, 0.55))" }}
+              />
+            </svg>
+
+            {chartPoints.map((point, index) => {
+              const isLast = index === chartPoints.length - 1;
+              const weekLabel = weeklyStartDates[index]?.split("-").reverse().join("/");
+
+              return (
+                <span
+                  key={`dot-${index}`}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#006FEE] ring-2 ring-white/90 dark:ring-[#0b0f19] ${
+                    isLast
+                      ? "h-2.5 w-2.5 shadow-[0_0_14px_rgba(0,111,238,0.95)] animate-pulse"
+                      : "hidden sm:block h-1 w-1 opacity-70 shadow-[0_0_6px_rgba(0,111,238,0.7)]"
+                  }`}
+                  style={{
+                    left: `${(point.x / chartWidth) * 100}%`,
+                    top: `${(point.y / chartHeight) * 100}%`,
+                  }}
+                  title={`Semana del ${weekLabel}: ${point.value} contribuciones`}
+                />
+              );
+            })}
+          </div>
+
+          <div className="relative mt-2 h-3">
+            {monthMarkers.map((month) => (
+              <span
+                key={month.name}
+                className={`absolute top-0 -translate-x-1/2 text-[8px] sm:text-[10px] uppercase tracking-wide ${
+                  month.isFuture
+                    ? "text-gray-300 dark:text-gray-700"
+                    : "text-gray-500 dark:text-gray-400"
+                }`}
+                style={{ left: `${month.left}%` }}
+              >
+                {month.name}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </div>
