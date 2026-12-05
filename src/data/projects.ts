@@ -375,10 +375,10 @@ const projectsData: ProjectData[] = [
   {
     id: 25,
     title: "Walls & Whales",
-    description: "Walls & Whales es un juego de supervivencia zombie en 3D low poly desarrollado con Three.js. Atrapado en una isla, tu objetivo es sobrevivir y escapar al mar con tu barco en busca de las famosas ballenas, mientras una historia cripto se revela a medida que avanzas. Un juego en evolución creado para un reto de desarrollo tecnológico HTML.",
+    description: "Walls & Whales es un juego de supervivencia zombie en 3D low poly desarrollado con Three.js. Atrapado en una isla, tu objetivo es sobrevivir y escapar al mar con tu barco en busca de las famosas ballenas, mientras una historia cripto se revela a medida que avanzas. Un juego en evolución creado para un reto de desarrollo tecnológico HTML. Diseñado exclusivamente para PC, con control por teclado y ratón.",
     image: "images/whales.jpg",
     icon: "images/whaless.png",
-    tags: ["Juego", "3D", "Three.js", "Low Poly", "Supervivencia", "HTML"],
+    tags: ["Juego", "3D", "Three.js", "Low Poly", "Supervivencia", "HTML", "PC"],
     demoUrl: "https://wallsbtc.vercel.app",
     codeUrl: "https://github.com/420btc/btcgamesurvival",
     status: "Finalizado",
