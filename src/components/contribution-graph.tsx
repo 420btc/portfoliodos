@@ -115,7 +115,7 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
         <div className="animate-pulse">
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-4"></div>
           <div
-            className="grid grid-flow-col gap-[2px] sm:gap-1 p-4 border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50"
+            className="grid grid-flow-col gap-[1px] sm:gap-1 p-4 border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50"
             style={{ gridTemplateColumns: 'repeat(53, minmax(0, 1fr))', gridTemplateRows: gridRows }}
           >
             {Array.from({ length: 371 }).map((_, i) => (
@@ -180,7 +180,7 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
 
       <div className="relative overflow-hidden">
         {/* Etiquetas de meses */}
-        <div className="grid gap-[2px] sm:gap-1 mb-1" style={{ gridTemplateColumns: gridColumns }}>
+        <div className="grid gap-[1px] sm:gap-1 mb-1" style={{ gridTemplateColumns: gridColumns }}>
           {monthLabels.map((month, index) => (
             <div
               key={`${month.name}-${index}`}
@@ -194,7 +194,7 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
 
         <div className="border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50 overflow-hidden">
           <div
-            className="grid grid-flow-col gap-[2px] sm:gap-1 p-2 sm:p-4"
+            className="grid grid-flow-col gap-[1px] sm:gap-1 p-2 sm:p-4"
             style={{ gridTemplateColumns: gridColumns, gridTemplateRows: gridRows }}
           >
             {data.map((day, index) => (
