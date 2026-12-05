@@ -1,101 +1,29 @@
-import { graphql } from "@octokit/graphql";
-
-interface GitHubGraphQLContributionResponse {
-  user: {
-    contributionsCollection: {
-      contributionCalendar: {
-        weeks: Array<{
-          contributionDays: Array<{
-            contributionCount: number;
-            contributionLevel: string; // e.g., NONE, FIRST_QUARTILE
-            date: string; // YYYY-MM-DD
-          }>;
-        }>;
-        totalContributions: number;
-      };
-    };
-  };
-}
-
 export interface ContributionDay {
   date: string;
   count: number;
   level: number; // 0-4
 }
 
-const GITHUB_USERNAME = "420btc"; // Tu username de GitHub
-const GITHUB_API_TOKEN = import.meta.env.VITE_GITHUB_ACCESS_TOKEN;
+interface GitHubContributionsResponse {
+  contributions: ContributionDay[];
+  totalContributions: number;
+}
 
 export async function fetchGitHubContributions(
   fromDate: string,
   toDate: string,
-): Promise<{ contributions: ContributionDay[]; totalContributions: number }> {
-  if (!GITHUB_API_TOKEN) {
-    throw new Error("Missing GITHUB_ACCESS_TOKEN_COMMIT_GRAPH environment variable.");
-  }
-
-  const { user } = await graphql<GitHubGraphQLContributionResponse>(
-    `
-      query ($username: String!, $from: DateTime!, $to: DateTime!) {
-        user(login: $username) {
-          contributionsCollection(from: $from, to: $to) {
-            contributionCalendar {
-              weeks {
-                contributionDays {
-                  contributionCount
-                  contributionLevel
-                  date
-                }
-              }
-              totalContributions
-            }
-          }
-        }
-      }
-    `,
-    {
-      username: GITHUB_USERNAME,
-      from: `${fromDate}T00:00:00Z`,
-      to: `${toDate}T23:59:59Z`,
-      headers: {
-        authorization: `bearer ${GITHUB_API_TOKEN}`,
-      },
+): Promise<GitHubContributionsResponse> {
+  const response = await fetch("/api/github", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({ fromDate, toDate }),
+  });
 
-  if (!user?.contributionsCollection) {
-    throw new Error("Incomplete data received from GitHub GraphQL.");
+  if (!response.ok) {
+    throw new Error("Could not load GitHub contributions.");
   }
 
-  const contributionDays = user.contributionsCollection.contributionCalendar.weeks.flatMap(
-    week => week.contributionDays,
-  );
-
-  const mapContributionLevel = (level: string): number => {
-    switch (level) {
-      case "NONE":
-        return 0;
-      case "FIRST_QUARTILE":
-        return 1;
-      case "SECOND_QUARTILE":
-        return 2;
-      case "THIRD_QUARTILE":
-        return 3;
-      case "FOURTH_QUARTILE":
-        return 4;
-      default:
-        return 0;
-    }
-  };
-
-  const contributions: ContributionDay[] = contributionDays.map(day => ({
-    date: day.date,
-    count: day.contributionCount,
-    level: mapContributionLevel(day.contributionLevel),
-  }));
-
-  return {
-    contributions,
-    totalContributions: user.contributionsCollection.contributionCalendar.totalContributions,
-  };
+  return response.json();
 }
