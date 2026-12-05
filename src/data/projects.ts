@@ -381,7 +381,7 @@ const projectsData: ProjectData[] = [
     tags: ["Juego", "3D", "Three.js", "Low Poly", "Supervivencia", "HTML", "PC"],
     demoUrl: "https://wallsbtc.vercel.app",
     codeUrl: "https://github.com/420btc/btcgamesurvival",
-    status: "Finalizado",
+    status: "Trabajando",
     date: new Date("2026-12-02")
   }
 ];
