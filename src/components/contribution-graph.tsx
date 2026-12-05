@@ -63,6 +63,11 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // El año en curso se calcula en cada render: el 1 de enero el siguiente año
+  // deja de ser "coming soon" automáticamente, sin tocar código.
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: currentYear - 2025 + 2 }, (_, index) => 2025 + index);
+
   useEffect(() => {
     const fetchContributions = async () => {
       try {
@@ -161,7 +166,6 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
   const areaPath = chartPoints.length
     ? `${linePath} L ${chartPoints[chartPoints.length - 1].x} ${chartHeight} L ${chartPoints[0].x} ${chartHeight} Z`
     : "";
-  const periodTotal = weeklyValues.reduce((sum, value) => sum + value, 0);
 
   // Marcadores de los 12 meses posicionados por fecha real
   const monthMarkers = MONTH_NAMES.map((name, index) => ({
@@ -172,11 +176,11 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
 
   if (isLoading) {
     return (
-      <div className={`p-6 ${className}`}>
+      <div className={`py-6 px-0 sm:p-6 ${className}`}>
         <div className="animate-pulse">
           <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-48 mb-4"></div>
           <div
-            className="grid grid-flow-col gap-[1px] sm:gap-1 p-4 border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50"
+            className="grid grid-flow-col gap-[1px] sm:gap-1 p-1 sm:p-4 border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50"
             style={{ gridTemplateColumns: 'repeat(53, minmax(0, 1fr))', gridTemplateRows: gridRows }}
           >
             {Array.from({ length: 371 }).map((_, i) => (
@@ -201,8 +205,8 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
   }
 
   return (
-    <div className={`p-6 ${className}`}>
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className={`py-6 px-0 sm:p-6 ${className}`}>
+      <div className="mb-4 px-6 sm:px-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold text-foreground dark:text-white mb-2 flex items-center gap-2">
             GitHub Activity
@@ -222,26 +226,39 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
           </p>
         </div>
 
-        <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 sm:p-1 self-start sm:self-center">
-          {[2025, 2026].map((year) => (
-            <button
-              key={year}
-              onClick={() => setSelectedYear(year)}
-              className={`px-2 py-1 text-xs sm:px-4 sm:py-1.5 sm:text-sm font-medium rounded-md transition-all ${
-                selectedYear === year
-                  ? "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-              }`}
-            >
-              {year}
-            </button>
-          ))}
+        <div className="flex items-stretch bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 sm:p-1 self-start sm:self-center">
+          {years.map((year) => {
+            const isComingSoon = year > currentYear;
+
+            return (
+              <button
+                key={year}
+                onClick={() => setSelectedYear(year)}
+                disabled={isComingSoon}
+                title={isComingSoon ? "Coming soon" : undefined}
+                className={`flex flex-col items-center justify-center px-2 py-1 text-xs sm:px-4 sm:py-1.5 sm:text-sm font-medium rounded-md transition-all ${
+                  isComingSoon
+                    ? "text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
+                    : selectedYear === year
+                      ? "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
+                      : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+                }`}
+              >
+                <span className={isComingSoon ? "blur-[1.5px]" : undefined}>{year}</span>
+                {isComingSoon && (
+                  <span className="text-[7px] sm:text-[8px] uppercase tracking-wide text-gray-400 dark:text-gray-500">
+                    Coming soon
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden -mx-6 sm:mx-0">
         {/* Etiquetas de meses */}
-        <div className="grid gap-[1px] sm:gap-1 mb-1 px-2 sm:px-4" style={{ gridTemplateColumns: gridColumns }}>
+        <div className="grid gap-[1px] sm:gap-1 mb-1 px-1 sm:px-4" style={{ gridTemplateColumns: gridColumns }}>
           {heatmapMonthLabels.map((month, index) => (
             <div
               key={`${month.name}-${index}`}
@@ -253,9 +270,9 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
           ))}
         </div>
 
-        <div className="border rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50 overflow-hidden">
+        <div className="border border-x-0 sm:border-x rounded-none sm:rounded-lg dark:border-gray-700 bg-white dark:bg-gray-900/50 overflow-hidden">
           <div
-            className="grid grid-flow-col gap-[1px] sm:gap-1 p-2 sm:p-4"
+            className="grid grid-flow-col gap-[1px] sm:gap-1 p-1 sm:p-4"
             style={{ gridTemplateColumns: gridColumns, gridTemplateRows: gridRows }}
           >
             {data.map((day, index) => (
@@ -269,7 +286,7 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between mt-4 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex items-center justify-between mt-4 px-6 sm:px-0 text-xs text-gray-500 dark:text-gray-400">
         <span>Less</span>
         <div className="flex items-center gap-1">
           {[0, 1, 2, 3, 4].map(level => (
@@ -282,21 +299,15 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
         <span>More</span>
       </div>
 
-      {/* Actividad semanal estilo financiero */}
-      <div className="mt-6 pt-5 border-t border-gray-200/70 dark:border-gray-700/60">
-        <div className="mb-3">
-          <h4 className="text-sm font-semibold text-foreground dark:text-white">
-            Actividad semanal
-          </h4>
-          <p className="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
-            {selectedYear} · {periodTotal.toLocaleString()} contribuciones
-          </p>
-        </div>
+      {/* Gráfica de actividad */}
+      <div className="mt-5 sm:mt-6">
+        <div className="-mx-6 sm:mx-0 relative overflow-hidden rounded-none sm:rounded-2xl px-0 pt-3 pb-2 sm:p-4">
+          {/* Fondo y borde desvanecidos en los laterales */}
+          <div className="pointer-events-none absolute inset-0 rounded-none sm:rounded-2xl border border-x-0 sm:border-x border-[#006FEE]/15 bg-gradient-to-b from-[#006FEE]/[0.07] via-transparent to-transparent [mask-image:linear-gradient(to_right,transparent_0%,black_7%,black_93%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_7%,black_93%,transparent_100%)]">
+            <div className="absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgba(0,111,238,0.18),transparent_70%)]" />
+          </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-[#006FEE]/15 bg-gradient-to-b from-[#006FEE]/[0.07] via-transparent to-transparent p-3 sm:p-4">
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-[radial-gradient(ellipse_at_bottom,rgba(0,111,238,0.18),transparent_70%)]" />
-
-          <div className="relative h-28 sm:h-36 w-full">
+          <div className="relative h-28 sm:h-36 w-full [mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_right,transparent_0%,black_6%,black_94%,transparent_100%)]">
             <svg
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
               preserveAspectRatio="none"
@@ -351,19 +362,28 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
           </div>
 
           <div className="relative mt-2 h-3">
-            {monthMarkers.map((month) => (
-              <span
-                key={month.name}
-                className={`absolute top-0 -translate-x-1/2 text-[8px] sm:text-[10px] uppercase tracking-wide ${
-                  month.isFuture
-                    ? "text-gray-300 dark:text-gray-700"
-                    : "text-gray-500 dark:text-gray-400"
-                }`}
-                style={{ left: `${month.left}%` }}
-              >
-                {month.name}
-              </span>
-            ))}
+            {monthMarkers.map((month, index) => {
+              const isFirst = index === 0;
+              const isLast = index === monthMarkers.length - 1;
+
+              return (
+                <span
+                  key={month.name}
+                  className={`absolute top-0 text-[8px] sm:text-[10px] uppercase tracking-wide ${
+                    isFirst ? "translate-x-0" : isLast ? "-translate-x-full" : "-translate-x-1/2"
+                  } ${
+                    month.isFuture
+                      ? "text-gray-300 dark:text-gray-700"
+                      : "text-gray-500 dark:text-gray-400"
+                  }`}
+                  style={{
+                    left: isFirst ? "2px" : isLast ? `calc(${month.left}% - 2px)` : `${month.left}%`,
+                  }}
+                >
+                  {month.name}
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>
