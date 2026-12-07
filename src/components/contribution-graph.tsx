@@ -63,8 +63,7 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // El año en curso se calcula en cada render: el 1 de enero el siguiente año
-  // deja de ser "coming soon" automáticamente, sin tocar código.
+  // El selector se genera automáticamente: incluye el año actual y el siguiente
   const currentYear = new Date().getFullYear();
   const years = Array.from({ length: currentYear - 2025 + 2 }, (_, index) => 2025 + index);
 
@@ -227,32 +226,19 @@ export function ContributionGraph({ className = "" }: ContributionGraphProps) {
         </div>
 
         <div className="flex items-stretch bg-gray-100 dark:bg-gray-800 rounded-lg p-0.5 sm:p-1 self-start sm:self-center">
-          {years.map((year) => {
-            const isComingSoon = year > currentYear;
-
-            return (
-              <button
-                key={year}
-                onClick={() => setSelectedYear(year)}
-                disabled={isComingSoon}
-                title={isComingSoon ? "Coming soon" : undefined}
-                className={`flex flex-col items-center justify-center px-2 py-1 text-xs sm:px-4 sm:py-1.5 sm:text-sm font-medium rounded-md transition-all ${
-                  isComingSoon
-                    ? "text-gray-400 dark:text-gray-500 opacity-60 cursor-not-allowed"
-                    : selectedYear === year
-                      ? "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
-                      : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-                }`}
-              >
-                <span className={isComingSoon ? "blur-[1.5px]" : undefined}>{year}</span>
-                {isComingSoon && (
-                  <span className="text-[7px] sm:text-[8px] uppercase tracking-wide text-gray-400 dark:text-gray-500">
-                    Coming soon
-                  </span>
-                )}
-              </button>
-            );
-          })}
+          {years.map((year) => (
+            <button
+              key={year}
+              onClick={() => setSelectedYear(year)}
+              className={`flex items-center justify-center px-2 py-1 text-xs sm:px-4 sm:py-1.5 sm:text-sm font-medium rounded-md transition-all ${
+                selectedYear === year
+                  ? "bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm"
+                  : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+              }`}
+            >
+              {year}
+            </button>
+          ))}
         </div>
       </div>
 
