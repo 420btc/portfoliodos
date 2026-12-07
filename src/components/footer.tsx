@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
               <Link href="https://www.linkedin.com/in/carlos-pastor-freire-89790a27a/" isExternal aria-label="LinkedIn">
                 <Icon icon="lucide:linkedin" width={20} height={20} />
               </Link>
-              <Link href="https://x.com/CarlosFreire0" isExternal aria-label="Twitter">
+              <Link href="https://x.com/carlosfreirex" isExternal aria-label="Twitter">
                 <Icon icon="lucide:twitter" width={20} height={20} />
               </Link>
               <Link href="https://www.instagram.com/carlosfreire1/" isExternal aria-label="Instagram">

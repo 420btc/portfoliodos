@@ -16,13 +16,34 @@ export const Home: React.FC = () => {
   const [isPromoModalOpen, setIsPromoModalOpen] = useState(false);
 
   useEffect(() => {
-    // Timer de 66 segundos para mostrar el modal
-    const timer = setTimeout(() => {
-      setIsPromoModalOpen(true);
-    }, 66000); // 66 segundos
+    // Mostrar el modal tras 5 minutos de inactividad y solo una vez por sesión
+    const PROMO_DELAY = 5 * 60 * 1000;
+    const SESSION_KEY = "promo-modal-shown";
 
-    // Limpiar el timer si el componente se desmonta
-    return () => clearTimeout(timer);
+    if (sessionStorage.getItem(SESSION_KEY)) return;
+
+    let lastInteraction = Date.now();
+    let shown = false;
+
+    const markInteraction = () => {
+      lastInteraction = Date.now();
+    };
+
+    const events = ["pointerdown", "keydown", "scroll", "touchstart"];
+    events.forEach((event) => window.addEventListener(event, markInteraction, { passive: true }));
+
+    const interval = window.setInterval(() => {
+      if (!shown && Date.now() - lastInteraction >= PROMO_DELAY) {
+        shown = true;
+        sessionStorage.setItem(SESSION_KEY, "true");
+        setIsPromoModalOpen(true);
+      }
+    }, 15000);
+
+    return () => {
+      clearInterval(interval);
+      events.forEach((event) => window.removeEventListener(event, markInteraction));
+    };
   }, []);
 
   // Filter store projects

@@ -1,119 +1,83 @@
 import React from "react";
 import { Modal, ModalContent, ModalBody, ModalHeader, Button } from "@heroui/react";
-import { motion } from "framer-motion";
 
 interface PromoModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const services = [
+  "Diseño a medida",
+  "Rendimiento y SEO",
+  "Acompañamiento tras el lanzamiento",
+];
+
 export const PromoModal: React.FC<PromoModalProps> = ({ isOpen, onClose }) => {
   const handleContact = () => {
-    window.location.href = "mailto:carlospfreire1@gmail.com?subject=Interesado en crear una página web";
+    window.location.href =
+      "mailto:carlospfreire1@gmail.com?subject=Consulta%20sobre%20un%20proyecto%20web";
   };
 
   return (
-    <Modal 
-      isOpen={isOpen} 
+    <Modal
+      isOpen={isOpen}
       onClose={onClose}
-      size="2xl"
+      size="lg"
       placement="center"
-      scrollBehavior="inside"
       classNames={{
-        base: "bg-blue-500/80 backdrop-blur-xl border border-blue-500/30 max-h-[85vh] sm:max-h-[90vh]",
-        closeButton: "text-white hover:bg-white/20 transition-colors z-50",
-        body: "max-h-[calc(85vh-80px)] sm:max-h-[calc(90vh-80px)] overflow-y-auto",
+        base: "bg-background border border-default-200 shadow-xl",
+        closeButton: "text-default-400 hover:bg-default-100 transition-colors",
+        header: "px-6 sm:px-8 pt-6 sm:pt-8 pb-4",
+        body: "px-6 sm:px-8 pb-6 sm:pb-8",
       }}
     >
       <ModalContent>
-        <ModalHeader className="flex flex-col gap-1 text-white text-center pb-2 pt-3 sm:pt-4">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-          >
-            <h2 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
-              🚀 ¡Oferta Especial!
-            </h2>
-          </motion.div>
+        <ModalHeader className="flex flex-col items-start gap-2">
+          <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-default-500">
+            Disponible para nuevos proyectos
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
+            ¿Tienes un proyecto en mente?
+          </h2>
         </ModalHeader>
-        <ModalBody className="pb-4 sm:pb-6 px-4 sm:px-6">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: 0.1, duration: 0.4 }}
-            className="space-y-3 sm:space-y-4"
-          >
-            <div className="text-center space-y-2 sm:space-y-3">
-              <p className="text-base sm:text-lg text-white/90 font-medium">
-                ¿Necesitas una página web profesional?
-              </p>
-              <p className="text-sm sm:text-base text-white/80">
-                Creo páginas web modernas, rápidas y personalizadas que impulsan tu negocio. 
-                Con años de experiencia en desarrollo web, te ofrezco:
-              </p>
-            </div>
 
-            <div className="bg-white/10 backdrop-blur-sm rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3">
-              <div className="flex items-start gap-2 sm:gap-3">
-                <span className="text-green-400 text-lg sm:text-xl flex-shrink-0">✓</span>
-                <p className="text-sm sm:text-base text-white/90">
-                  <strong>Diseño moderno y responsive</strong> - Se adapta a todos los dispositivos
-                </p>
-              </div>
-              <div className="flex items-start gap-2 sm:gap-3">
-                <span className="text-green-400 text-lg sm:text-xl flex-shrink-0">✓</span>
-                <p className="text-sm sm:text-base text-white/90">
-                  <strong>Desarrollo rápido</strong> - Tu web lista en tiempo récord
-                </p>
-              </div>
-              <div className="flex items-start gap-2 sm:gap-3">
-                <span className="text-green-400 text-lg sm:text-xl flex-shrink-0">✓</span>
-                <p className="text-sm sm:text-base text-white/90">
-                  <strong>Tecnologías de última generación</strong> - React, Next.js, TypeScript
-                </p>
-              </div>
-              <div className="flex items-start gap-2 sm:gap-3">
-                <span className="text-green-400 text-lg sm:text-xl flex-shrink-0">✓</span>
-                <p className="text-sm sm:text-base text-white/90">
-                  <strong>SEO optimizado</strong> - Mayor visibilidad en buscadores
-                </p>
-              </div>
-              <div className="flex items-start gap-2 sm:gap-3">
-                <span className="text-green-400 text-lg sm:text-xl flex-shrink-0">✓</span>
-                <p className="text-sm sm:text-base text-white/90">
-                  <strong>Soporte post-lanzamiento</strong> - Te acompaño después del lanzamiento
-                </p>
-              </div>
-            </div>
+        <ModalBody>
+          <p className="text-sm sm:text-base leading-relaxed text-default-600">
+            Diseño y desarrollo webs rápidas, cuidadas y hechas a medida para tu negocio.
+            Sin plantillas ni atajos.
+          </p>
 
-            <div className="text-center space-y-3 sm:space-y-4 pt-2">
-              <p className="text-white/80 text-sm">
-                Ya he creado más de 15 proyectos exitosos. ¡Tu proyecto puede ser el siguiente!
-              </p>
-              
-              <Button
-                onClick={handleContact}
-                size="lg"
-                className="w-full bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-bold text-base sm:text-lg shadow-lg shadow-yellow-500/50 hover:shadow-yellow-500/70 hover:scale-105 transition-all"
+          <ul className="mt-2 border-y border-default-100">
+            {services.map((service) => (
+              <li
+                key={service}
+                className="flex items-center gap-3 py-3 text-sm text-default-600"
               >
-                📧 Contactar ahora
-              </Button>
-              
-              <Button
-                onClick={onClose}
-                size="md"
-                variant="bordered"
-                className="w-full sm:hidden border-white/30 text-white hover:bg-white/10 transition-all"
-              >
-                Cerrar
-              </Button>
-              
-              <p className="text-white/60 text-xs">
-                carlospfreire1@gmail.com
-              </p>
-            </div>
-          </motion.div>
+                <span className="h-px w-3 flex-shrink-0 bg-default-300" />
+                {service}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              variant="light"
+              onPress={onClose}
+              className="text-default-500"
+            >
+              Ahora no
+            </Button>
+            <Button
+              onPress={handleContact}
+              className="bg-foreground font-medium text-background"
+            >
+              Hablemos de tu proyecto
+            </Button>
+          </div>
+
+          <p className="text-xs text-default-400">
+            carlospfreire1@gmail.com
+          </p>
         </ModalBody>
       </ModalContent>
     </Modal>

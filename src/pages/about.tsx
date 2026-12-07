@@ -136,7 +136,7 @@ export const About: React.FC = () => {
                   <a href="https://www.linkedin.com/in/carlos-pastor-freire-89790a27a/" target="_blank" rel="noopener noreferrer" className="text-default-500 hover:text-primary transition-colors">
                     <Icon icon="lucide:linkedin" width={20} height={20} />
                   </a>
-                  <a href="https://x.com/CarlosFreire0" target="_blank" rel="noopener noreferrer" className="text-default-500 hover:text-primary transition-colors">
+                  <a href="https://x.com/carlosfreirex" target="_blank" rel="noopener noreferrer" className="text-default-500 hover:text-primary transition-colors">
                     <Icon icon="lucide:twitter" width={20} height={20} />
                   </a>
                   <a href="https://www.instagram.com/carlosfreire1/" target="_blank" rel="noopener noreferrer" className="text-default-500 hover:text-primary transition-colors">
