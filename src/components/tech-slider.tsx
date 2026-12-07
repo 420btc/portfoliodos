@@ -116,10 +116,13 @@ export const TechSlider: React.FC<TechSliderProps> = ({ className = "" }) => {
             >
               <div className="flex items-center justify-center w-8 h-8">
                 <img
-                  src={`https://api.iconify.design/${tech.icon}.svg`}
+                  src={`https://api.iconify.design/${tech.icon.replace(":", "/")}.svg`}
                   alt={tech.name}
-                  className="w-6 h-6 group-hover:scale-110 transition-transform duration-300"
-                  style={{ filter: tech.name === "GitHub" || tech.name === "Next.js" || tech.name === "Unity" || tech.name === "Vercel" || tech.name === "macOS" ? 'invert(0)' : 'none' }}
+                  className={`w-6 h-6 group-hover:scale-110 transition-transform duration-300 ${
+                    tech.name === "GitHub" || tech.name === "Next.js" || tech.name === "Unity" || tech.name === "Vercel" || tech.name === "macOS"
+                      ? "dark:invert"
+                      : ""
+                  }`}
                 />
               </div>
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors duration-300">
