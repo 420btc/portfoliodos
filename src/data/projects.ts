@@ -377,7 +377,7 @@ const projectsData: ProjectData[] = [
   {
     id: 26,
     title: "Skating Love",
-    description: "Skating Love es una sorpresa interactiva con forma de juego 3D: empieza como una portada de invierno, sigue con 850 metros de patinaje sobre un río helado —trucos, frenadas y saltos— y termina en un menú de restaurante privado que se desbloquea con un código. Recoge 13 corazones azules y las letras B, E, S, O, descubre fotos personales como carteles y, si te quedas con ganas, el modo infinito abre biomas, misiones, turbo, skatepark y salas privadas multijugador.",
+    description: "Un invierno, un río helado y una historia que se descubre patinando. Skating Love es una experiencia interactiva que empieza como una postal de invierno y se convierte en un viaje 3D sobre el hielo. Patina, encadena trucos y explora cada rincón para desbloquear sus secretos. Y cuando parezca que ha terminado, el modo infinito abre un mundo en evolución con biomas, misiones, skatepark y salas privadas para patinar con amigos.",
     image: "images/proyecto2.jpeg",
     icon: "images/Nieve.png",
     tags: ["Juego", "3D", "Three.js", "Interactivo", "Multijugador", "Low Poly"],
