@@ -17,7 +17,9 @@ export interface ProjectProps {
   featured?: boolean;
   status?: "Finalizado" | "Trabajando";
   date: Date;
+  publishDate?: string;
   blocked?: boolean;
+  codeBlocked?: boolean;
   hot?: boolean;
 }
 
@@ -240,18 +242,31 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, index }) => {
               )
             )}
             {translatedProject.codeUrl && translatedProject.codeUrl !== '#' && (
-              <Button 
-                as={Link} 
-                href={translatedProject.codeUrl} 
-                target="_blank" 
-                color={translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? 'primary' : 'default'}
-                variant={translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? 'solid' : 'flat'}
-                size="md"
-                className={`flex-1 ${translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? '' : 'bg-default-100'}`}
-                startContent={<Icon icon="mdi:github" width={16} />}
-              >
-                {language === "es" ? "Ver Código" : "View Code"}
-              </Button>
+              translatedProject.codeBlocked ? (
+                <Button
+                  disabled
+                  color="default"
+                  variant="flat"
+                  size="md"
+                  className="flex-1 bg-default-100 opacity-50 blur-sm cursor-not-allowed"
+                  startContent={<Icon icon="mdi:github" width={16} />}
+                >
+                  {language === "es" ? "Ver Código" : "View Code"}
+                </Button>
+              ) : (
+                <Button 
+                  as={Link} 
+                  href={translatedProject.codeUrl} 
+                  target="_blank" 
+                  color={translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? 'primary' : 'default'}
+                  variant={translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? 'solid' : 'flat'}
+                  size="md"
+                  className={`flex-1 ${translatedProject.demoUrl === '#' || translatedProject.title === 'Nimbus App' ? '' : 'bg-default-100'}`}
+                  startContent={<Icon icon="mdi:github" width={16} />}
+                >
+                  {language === "es" ? "Ver Código" : "View Code"}
+                </Button>
+              )
             )}
           </div>
         </CardFooter>

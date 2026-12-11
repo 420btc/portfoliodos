@@ -12,7 +12,9 @@ export interface ProjectData {
   featured?: boolean;
   status?: "Finalizado" | "Trabajando";
   date: Date;
+  publishDate?: string; // Fecha local (YYYY-MM-DD) a partir de la cual el proyecto es visible
   blocked?: boolean;
+  codeBlocked?: boolean;
   hot?: boolean;
 }
 
@@ -383,12 +385,37 @@ const projectsData: ProjectData[] = [
     codeUrl: "https://github.com/420btc/btcgamesurvival",
     status: "Trabajando",
     date: new Date("2026-12-02")
+  },
+  {
+    id: 26,
+    title: "Skating Love",
+    description: "Skating Love es una sorpresa interactiva con forma de juego 3D: empieza como una portada de invierno, sigue con 850 metros de patinaje sobre un río helado —trucos, frenadas y saltos— y termina en un menú de restaurante privado que se desbloquea con un código. Recoge 13 corazones azules y las letras B, E, S, O, descubre fotos personales como carteles y, si te quedas con ganas, el modo infinito abre biomas, misiones, turbo, skatepark y salas privadas multijugador.",
+    image: "images/proyecto2.jpeg",
+    icon: "images/Nieve.png",
+    tags: ["Juego", "3D", "Three.js", "Interactivo", "Multijugador", "Low Poly"],
+    demoUrl: "https://skatinglove.vercel.app",
+    codeUrl: "https://github.com/420btc/skatinglove",
+    codeBlocked: true,
+    status: "Trabajando",
+    date: new Date("2026-12-06"),
+    publishDate: "2026-12-14"
   }
 ];
 
 // Sort projects by date in ascending order (oldest first)
 const sortedProjects = [...projectsData].sort((a, b) => a.date.getTime() - b.date.getTime());
 
-export const projects: ProjectProps[] = sortedProjects as ProjectProps[];
+// Ocultar proyectos cuya fecha de publicación todavía no ha llegado
+const now = new Date();
+const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+const visibleProjects = sortedProjects.filter(
+  (project) =>
+    import.meta.env.DEV ||
+    !project.publishDate ||
+    project.publishDate <= todayKey,
+);
+
+export const projects: ProjectProps[] = visibleProjects as ProjectProps[];
 
 export const featuredProjects = projects.filter(project => project.featured);
