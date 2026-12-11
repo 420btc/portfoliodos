@@ -12,7 +12,7 @@ export interface ProjectData {
   featured?: boolean;
   status?: "Finalizado" | "Trabajando";
   date: Date;
-  publishDate?: string; // Fecha local (YYYY-MM-DD) a partir de la cual el proyecto es visible
+  publishDate?: string; // Fecha y hora ISO a partir de la cual el proyecto es visible
   blocked?: boolean;
   codeBlocked?: boolean;
   hot?: boolean;
@@ -375,18 +375,6 @@ const projectsData: ProjectData[] = [
     date: new Date("2026-08-15")
   },
   {
-    id: 25,
-    title: "Walls & Whales",
-    description: "Walls & Whales es un juego de supervivencia zombie en 3D low poly desarrollado con Three.js. Atrapado en una isla, tu objetivo es sobrevivir y escapar al mar con tu barco en busca de las famosas ballenas, mientras una historia cripto se revela a medida que avanzas. Un juego en evolución creado para un reto de desarrollo tecnológico HTML. Diseñado exclusivamente para PC, con control por teclado y ratón.",
-    image: "images/whales.jpg",
-    icon: "images/whaless.png",
-    tags: ["Juego", "3D", "Three.js", "Low Poly", "Supervivencia", "HTML", "PC"],
-    demoUrl: "https://wallsbtc.vercel.app",
-    codeUrl: "https://github.com/420btc/btcgamesurvival",
-    status: "Trabajando",
-    date: new Date("2026-12-02")
-  },
-  {
     id: 26,
     title: "Skating Love",
     description: "Skating Love es una sorpresa interactiva con forma de juego 3D: empieza como una portada de invierno, sigue con 850 metros de patinaje sobre un río helado —trucos, frenadas y saltos— y termina en un menú de restaurante privado que se desbloquea con un código. Recoge 13 corazones azules y las letras B, E, S, O, descubre fotos personales como carteles y, si te quedas con ganas, el modo infinito abre biomas, misiones, turbo, skatepark y salas privadas multijugador.",
@@ -398,7 +386,7 @@ const projectsData: ProjectData[] = [
     codeBlocked: true,
     status: "Trabajando",
     date: new Date("2026-12-06"),
-    publishDate: "2026-12-14"
+    publishDate: "2026-12-13T14:00:00+01:00"
   }
 ];
 
@@ -406,14 +394,11 @@ const projectsData: ProjectData[] = [
 const sortedProjects = [...projectsData].sort((a, b) => a.date.getTime() - b.date.getTime());
 
 // Ocultar proyectos cuya fecha de publicación todavía no ha llegado
-const now = new Date();
-const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
 const visibleProjects = sortedProjects.filter(
   (project) =>
     import.meta.env.DEV ||
     !project.publishDate ||
-    project.publishDate <= todayKey,
+    new Date(project.publishDate).getTime() <= Date.now(),
 );
 
 export const projects: ProjectProps[] = visibleProjects as ProjectProps[];
