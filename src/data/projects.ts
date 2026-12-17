@@ -384,7 +384,7 @@ const projectsData: ProjectData[] = [
     demoUrl: "https://skatinglove.vercel.app",
     codeUrl: "https://github.com/420btc/skatinglove",
     codeBlocked: true,
-    status: "Trabajando",
+    status: "Finalizado",
     date: new Date("2026-12-06"),
     publishDate: "2026-12-13T14:00:00+01:00"
   }
